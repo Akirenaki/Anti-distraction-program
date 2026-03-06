@@ -1,0 +1,16 @@
+{
+    "is_active": true,
+    "youtube_allowed": false,
+    "distractions": [
+        "Instagram",
+        "TikTok",
+        "Pinterest",
+        "YouTube"
+    ],
+    "nudge_settings": {
+        "current_type": "audio",
+        "audio_path": "assets/nudge_audio.mp3",
+        "image_path": "assets/nudge_meme.jpg",
+        "voice_enabled": false
+    }
+}

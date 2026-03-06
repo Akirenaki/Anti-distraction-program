@@ -1,0 +1,6 @@
+opencv-python
+ultralytics
+pygame
+pygetwindow
+customtkinter
+pillow
