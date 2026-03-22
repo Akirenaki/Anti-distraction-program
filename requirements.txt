@@ -4,3 +4,4 @@ pygame
 pygetwindow
 customtkinter
 pillow
+psutil

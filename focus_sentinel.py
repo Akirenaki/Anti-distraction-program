@@ -12,6 +12,7 @@ def process_focus_data(packet: dict) -> str:
             "confidence": float
         },
         "active_window_title": str,
+        "running_processes": list,
         "youtube_allowed": bool
     }
     """
@@ -39,17 +40,21 @@ def process_focus_data(packet: dict) -> str:
             "action_code": "PLAY_SOUND"
         })
         
-    # 3. Browser Analysis: Check window title against distractions
+    # 3. Browser & Process Analysis: Check against distractions
     window_title = packet.get("active_window_title", "")
+    running_processes = packet.get("running_processes", [])
     youtube_allowed = packet.get("youtube_allowed", False)
     
     # Use dynamic distractions from packet, fallback to default if not provided
     distraction_list = packet.get("distractions", ["Instagram", "TikTok", "Pinterest", "YouTube"])
     
     for distraction in distraction_list:
-        if distraction.lower() in window_title.lower():
+        distraction_lower = distraction.lower()
+        
+        # A. Check active window title
+        if distraction_lower in window_title.lower():
             # CRITICAL TOGGLE: Ignore YouTube if allowed
-            if distraction.lower() == "youtube" and youtube_allowed:
+            if distraction_lower == "youtube" and youtube_allowed:
                 continue 
             
             # Browser distraction found
@@ -60,6 +65,20 @@ def process_focus_data(packet: dict) -> str:
                 "message": f"Caught you on {distraction}! Time to get back to work.",
                 "action_code": "SHOW_MEME"
             })
+            
+        # B. Check running processes
+        for process_name in running_processes:
+            if distraction_lower in process_name.lower():
+                if distraction_lower == "youtube" and youtube_allowed:
+                    continue
+                    
+                return json.dumps({
+                    "alert_level": "LOW",
+                    "trigger_source": "PROCESS",
+                    "nudge_type": "IMAGE", 
+                    "message": f"Caught you running {distraction}! Time to get back to work.",
+                    "action_code": "SHOW_MEME"
+                })
             
     # Default to focused state if active but no distractions found
     return json.dumps({

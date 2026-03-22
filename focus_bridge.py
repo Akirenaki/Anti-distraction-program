@@ -1,6 +1,7 @@
 import cv2
 import json
 import os
+import psutil
 import pygetwindow as gw
 from ultralytics import YOLO
 import pygame
@@ -108,6 +109,20 @@ def main():
             except Exception:
                 pass
                 
+            # 2.5. Process Monitoring: psutil
+            running_processes = []
+            try:
+                # We fetch a list of all currently running process names
+                for proc in psutil.process_iter(['name']):
+                    try:
+                        name = proc.info.get('name')
+                        if name:
+                            running_processes.append(name)
+                    except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+                        pass
+            except Exception as e:
+                pass
+                
             # 3. Create the data packet and process logic
             packet = {
                 "is_active": is_active,
@@ -116,6 +131,7 @@ def main():
                     "confidence": best_confidence
                 },
                 "active_window_title": active_window_title,
+                "running_processes": running_processes,
                 "youtube_allowed": youtube_allowed,
                 "distractions": distractions
             }
